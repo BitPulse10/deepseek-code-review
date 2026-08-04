@@ -2,7 +2,6 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -12,107 +11,73 @@
     </parent>
 
     <artifactId>deepseek-code-review-test</artifactId>
-
     <packaging>jar</packaging>
 
-
+    <!--
+        这个模块是 Spring Boot 应用（用来跑/测 SDK），所以：
+        1. Spring Boot 相关依赖（starter-web、starter-test、configuration-processor）
+           才放在这里，版本由根 POM import 的 Spring Boot BOM 管理。
+        2. fastjson2、commons-lang3 不需要再重复声明 —— SDK 打的是薄 jar + 附加 fat jar，
+           这两个依赖会从 deepseek-code-review-sdk 里"传递"过来。
+           如果以后 test 模块的代码里直接用了某个依赖，再显式声明它（好习惯）。
+        3. spring-boot-maven-plugin 在这里显式加版本 + 显式绑定 repackage execution
+           （以前是从 Boot parent 继承的，现在不继承 Boot parent 了，必须自己写）。
+    -->
     <dependencies>
 
-        <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-
-        <!-- Spring Boot Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
-
-        <!-- 配置提示支持 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
 
-        <!-- SDK -->
+        <!-- SDK 薄 jar，依赖自动传递 -->
         <dependency>
             <groupId>org.dxr.learn</groupId>
             <artifactId>deepseek-code-review-sdk</artifactId>
             <version>1.0</version>
         </dependency>
 
-
-        <!-- 如果代码中使用 JSON.toJSONString / parseObject 保留 -->
-        <dependency>
-            <groupId>com.alibaba.fastjson2</groupId>
-            <artifactId>fastjson2</artifactId>
-        </dependency>
-
-
-        <!-- 如果代码使用 StringUtils 保留 -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-        </dependency>
-
-
-        <!-- 如果使用 @Data 等 Lombok 注解保留 -->
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-        </dependency>
-
-
     </dependencies>
 
-
     <build>
-
-        <finalName>openai-code-review-test</finalName>
-
-
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-            </resource>
-        </resources>
-
-
-        <testResources>
-            <testResource>
-                <directory>src/test/resources</directory>
-                <filtering>true</filtering>
-            </testResource>
-        </testResources>
-
+        <finalName>deepseek-code-review-test</finalName>
 
         <plugins>
 
-            <!-- Spring Boot 可执行Jar -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-
+                <version>3.4.5</version>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
-                    <mainClass>
-                        org.dxr.learn.test.Application
-                    </mainClass>
+                    <mainClass>org.dxr.learn.test.Application</mainClass>
                     <layout>JAR</layout>
                 </configuration>
-
             </plugin>
 
-
         </plugins>
-
     </build>
-
-
 </project>

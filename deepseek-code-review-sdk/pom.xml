@@ -11,175 +11,104 @@
     </parent>
 
     <artifactId>deepseek-code-review-sdk</artifactId>
+    <packaging>jar</packaging>
 
-    <packaging> jar</packaging>
+    <!--
+        这个模块一个构建产出两个 jar：
+        1. deepseek-code-review-sdk-1.0.jar      —— 薄库（主产物）
+           给 test 模块当依赖用，依赖通过 Maven 传递，引用方不用重复声明。
+        2. deepseek-code-review-sdk-1.0-all.jar  —— fat jar（附加产物，带 -all 后缀）
+           把 SDK 自己的 class 和所有依赖合在一起，给别人拿过去直接
+           java -jar deepseek-code-review-sdk-1.0-all.jar 运行。
+           这才是"可执行的 SDK"。
 
+        注意：这里没有继承 spring-boot-starter-parent，所以 shade 插件
+        不会带上一堆 Spring 的 transformer，也不会把 spring-boot-maven-plugin
+        拉进来 —— 之前"缺启动类 / Spring 被带进来"的坑不存在了。
+    -->
     <dependencies>
-
 
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
-
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
         </dependency>
-
 
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
 
-
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
-
 
         <dependency>
             <groupId>org.eclipse.jgit</groupId>
             <artifactId>org.eclipse.jgit</artifactId>
         </dependency>
 
-
         <dependency>
             <groupId>com.auth0</groupId>
             <artifactId>java-jwt</artifactId>
         </dependency>
 
-
     </dependencies>
 
     <build>
-
-        <resources>
-
-            <resource>
-
-                <directory>src/main/resources</directory>
-
-                <filtering>true</filtering>
-
-                <includes>
-
-                    <include>**/**</include>
-
-                </includes>
-
-            </resource>
-
-        </resources>
-
-        <testResources>
-
-            <testResource>
-
-                <directory>src/test/resources</directory>
-
-                <filtering>true</filtering>
-
-                <includes>
-
-                    <include>**/**</include>
-
-                </includes>
-
-            </testResource>
-
-        </testResources>
-
         <plugins>
 
+            <!--
+                用 shade 额外打一个 -all 的 fat jar。
+                关键配置解释：
+                - shadedArtifactAttached=true + shadedClassifierName=all
+                  => 不动主产物（薄 jar 保留），另产出一个 ...-all.jar
+                - createDependencyReducedPom=false
+                  => 不要生成"依赖缩减版 pom"。
+                     否则主 pom 里的依赖会被删掉，test 模块就丢了传递依赖。
+                - ManifestResourceTransformer => 给 fat jar 写 Main-Class
+                - ServicesResourceTransformer => 合并 META-INF/services（jgit 需要）
+            -->
             <plugin>
-
                 <groupId>org.apache.maven.plugins</groupId>
-
-                <artifactId>maven-jar-plugin</artifactId>
-
-                <version>3.2.0</version>
-
-                <configuration>
-
-                    <archive>
-
-                        <manifest>
-
-                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-
-                            <mainClass>org.dxr.learn.sdk.DeepSeekCodeReview</mainClass>
-
-                        </manifest>
-
-                    </archive>
-
-                </configuration>
-
-            </plugin>
-
-            <plugin>
-
-                <groupId>org.apache.maven.plugins</groupId>
-
                 <artifactId>maven-shade-plugin</artifactId>
-
                 <version>3.4.1</version>
-
                 <executions>
-
                     <execution>
-
                         <phase>package</phase>
-
                         <goals>
-
                             <goal>shade</goal>
-
                         </goals>
-
+                        <configuration>
+                            <shadedArtifactAttached>true</shadedArtifactAttached>
+                            <shadedClassifierName>all</shadedClassifierName>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>org.dxr.learn.sdk.DeepSeekCodeReview</mainClass>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                        </configuration>
                     </execution>
-
                 </executions>
-
-                <configuration>
-
-                    <artifactSet>
-
-                        <includes>
-
-                            <include>com.google.guava:guava:jar:</include>
-
-                            <include>com.alibaba.fastjson2:fastjson2:jar:</include>
-
-                            <include>org.slf4j:slf4j-api:jar:</include>
-
-                            <include>org.slf4j:slf4j-simple:jar:</include>
-
-                            <include>com.auth0:java-jwt:jar:</include>
-
-                            <include>com.fasterxml.jackson.core:jackson-core:</include>
-
-                            <include>com.fasterxml.jackson.core:jackson-databind:</include>
-
-                            <include>com.fasterxml.jackson.core:jackson-annotations:</include>
-
-                            <include>org.eclipse.jgit:org.eclipse.jgit:</include>
-
-                        </includes>
-
-                    </artifactSet>
-
-                </configuration>
-
             </plugin>
 
         </plugins>
-
     </build>
-
-
 </project>
