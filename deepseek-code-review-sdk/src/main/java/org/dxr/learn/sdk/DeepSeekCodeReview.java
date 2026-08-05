@@ -41,7 +41,7 @@ public class DeepSeekCodeReview {
             return;
         }
 
-        System.out.println("评审代码：\n" + diffCode);
+//        System.out.println("评审代码：\n" + diffCode);
         String reviewResult = DeepSeekReview(diffCode);
         System.out.println("代码评审结果：\n" + reviewResult);
     }
