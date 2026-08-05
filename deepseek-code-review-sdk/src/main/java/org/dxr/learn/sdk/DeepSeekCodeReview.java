@@ -116,6 +116,7 @@ public class DeepSeekCodeReview {
                 line->!StringUtils.isBlank(line))
                         .mapToLong(line->{
                             String[]p=line.split("\\t");
+                            if (p.length < 2) return 0L;   // 非 numstat 格式行，直接跳过
                             return parseCount(p[0])+parseCount(p[1]);
                         })
                 .sum();
