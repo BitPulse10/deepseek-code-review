@@ -1,4 +1,4 @@
-name: Build and Run DeepSeekCodeReview By Main Maven Jar
+name: Build and Run DeepSeekCodeReview When Push
 
 on:
   push:
@@ -27,4 +27,5 @@ jobs:
       - name: Run Code Review
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
+          REVIEW_SKIP_LINES: "0"      # 0 = 永不跳过
         run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar HEAD~1 HEAD
