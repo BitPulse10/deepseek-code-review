@@ -25,6 +25,8 @@ jobs:
           java-version: '21'
 
       - name: Run Java code
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
         run: |
           cd deepseek-code-review-sdk/src/main/java
           javac org/dxr/learn/sdk/DeepSeekCodeReview.java
