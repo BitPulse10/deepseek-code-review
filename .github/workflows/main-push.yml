@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - '*'
-  pull_request:
-    branches:
-      - '*'
 
 jobs:
   build:
@@ -30,4 +27,4 @@ jobs:
       - name: Run Code Review
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
-        run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar
+        run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar HEAD~1 HEAD

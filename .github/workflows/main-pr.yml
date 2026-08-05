@@ -1,0 +1,30 @@
+name: Build and Run DeepSeekCodeReview when PR
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'microsoft'
+          java-version: '21'
+
+      - name: Build with Maven
+        run: mvn -q -DskipTests package
+
+      - name: Run Code Review
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
+        run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar origin/master...HEAD
