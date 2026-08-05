@@ -3,6 +3,7 @@ package org.dxr.learn.sdk;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -30,7 +31,8 @@ public class DeepSeekCodeReview {
      */
     public static void main(String[] args) throws IOException, InterruptedException {
         System.out.println("DeepSeekCodeReview开始执行！");
-        String diffCode = getGitDiff();
+        String[] refs = args.length > 0 ? args : new String[]{"HEAD~1", "HEAD"};
+        String diffCode = getGitDiff(refs);
         System.out.println("评审代码：\n" + diffCode);
         String reviewResult = DeepSeekReview(diffCode);
         System.out.println("代码评审结果：\n" + reviewResult);
@@ -74,8 +76,11 @@ public class DeepSeekCodeReview {
      * 执行 git diff HEAD~1 HEAD，返回 diff 内容。
      * 退出码非 0 说明 git 执行失败，直接抛异常，不让程序带着错误往下跑。
      */
-    private static String getGitDiff() throws IOException, InterruptedException {
-        ProcessBuilder processBuilder = new ProcessBuilder("git", "diff", "HEAD~1", "HEAD");
+    private static String getGitDiff(String...refs) throws IOException, InterruptedException {
+        List<String> cmd=new ArrayList<>(List.of("git","diff"));
+        cmd.addAll(List.of(refs));
+        cmd.add("-U20");
+        ProcessBuilder processBuilder = new ProcessBuilder(cmd);
         processBuilder.directory(new File("."));
         processBuilder.redirectErrorStream(true);
 
