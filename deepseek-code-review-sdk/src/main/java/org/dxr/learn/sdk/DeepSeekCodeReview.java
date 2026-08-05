@@ -45,9 +45,21 @@ public class DeepSeekCodeReview {
             throw new IllegalStateException("缺少环境变量 DEEPSEEK_API_KEY");
         }
         // 2.用模型的类构造请求体，fastJson自动序列化
+        String prompt = """
+    你是一名资深代码评审专家。请根据下面的 git diff 对本次变更进行评审。
+
+    评审规则（必须遵守）：
+    1. 只评审 diff 中可见的变更，不要臆测 diff 之外的内容。
+    2. 对于导入、依赖版本、注释、空行、格式化这类低风险变更：如果没有实际问题，
+       直接说"无实质问题"，不要为了显得专业而强行找毛病。
+    3. 如果某个标识符的用法不在 diff 范围内，只能说"在本次变更中未见使用"，
+       不要断言"这是冗余/未使用"。
+    4. 每条问题给出：文件、行号、严重程度（高/中/低）、问题说明、修改建议。
+    5. 最后输出等级：优秀 / 及格 / 不太好 / 很差，并附一句话理由。
+    """;
         ChatCompletionRequest requestBody = new ChatCompletionRequest();
         requestBody.setMessages(List.of(
-                new ChatCompletionRequest.Prompt("system", "你是一个代码评审专家，你需要根据代码的 diff 内容给出代码的详细评审，并给出等级分类,优秀，及格，不太好，很差。"),
+                new ChatCompletionRequest.Prompt("system", prompt),
                 new ChatCompletionRequest.Prompt("user", "请根据代码的 diff 内容给出代码进行评审。\n" + diffCode)
         ));
         // 3.组装HTTP请求
@@ -68,7 +80,7 @@ public class DeepSeekCodeReview {
                 throw new IOException("DeepSeek调用失败：HTTP" +response.code());
             }
             ChatCompletionSyncResponse result=JSON.parseObject(response.body().string(), ChatCompletionSyncResponse.class);
-            return result.getChoices().get(0).getMessage().getContent();
+            return result.getChoices().getFirst().getMessage().getContent();
         }
     }
 
