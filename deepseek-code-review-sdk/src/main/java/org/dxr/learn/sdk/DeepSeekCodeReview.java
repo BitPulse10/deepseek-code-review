@@ -25,6 +25,7 @@ import okhttp3.Response;
  * 获取最近一次提交（HEAD~1..HEAD）的 diff 内容，作为代码评审的输入。
  */
 public class DeepSeekCodeReview {
+    private static final int DEFAULT_SKIP_LINES = 0;   // 0 = 默认永不跳过，需显式开启
 
     /**
      * 程序入口：获取最近一次提交的 diff 内容并打印，作为代码评审的输入。
@@ -34,7 +35,7 @@ public class DeepSeekCodeReview {
         String[] refs = args.length > 0 ? args : new String[]{"HEAD~1", "HEAD"};
         String diffCode = getGitDiff(refs);
         int skipThreshold = parseSkipThreshold();
-        long changedLines = countChangedLines(diffCode);
+        long changedLines = countChangedLines(refs);
         if(changedLines < skipThreshold){
             System.out.println("本次提交变更行数小于跳过阈值，不进行代码评审。");
             return;
@@ -99,40 +100,63 @@ public class DeepSeekCodeReview {
      * 退出码非 0 说明 git 执行失败，直接抛异常，不让程序带着错误往下跑。
      */
     private static String getGitDiff(String...refs) throws IOException, InterruptedException {
-        List<String> cmd=new ArrayList<>(List.of("git","diff"));
-        cmd.addAll(List.of(refs));
-        cmd.add("-U20");
+        List<String> args=new ArrayList<>(List.of("diff"));
+        args.addAll(List.of(refs));
+        args.add("-U20");
+        return runGit(args);
+
+    }
+
+    public static  long countChangedLines(String...refs) throws IOException, InterruptedException {
+        List<String> args = new ArrayList<>(List.of("diff", "--numstat"));
+        args.addAll(List.of(refs));
+        String out =runGit(args);
+
+        return out.lines().filter(
+                line->!StringUtils.isBlank(line))
+                        .mapToLong(line->{
+                            String[]p=line.split("\\t");
+                            return parseCount(p[0])+parseCount(p[1]);
+                        })
+                .sum();
+
+    }
+
+    private static long parseCount(String s) {
+        if("-".equals(s)) return 0;
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static int parseSkipThreshold() {
+        String v = System.getenv("REVIEW_SKIP_LINES");
+        if (StringUtils.isBlank( v)) return DEFAULT_SKIP_LINES;      // 默认 0 = 永不跳过。
+        try {
+            return Math.max(0, Integer.parseInt(v));   // 负数也当 0
+        } catch (NumberFormatException e) {
+            return DEFAULT_SKIP_LINES;                                // 默认 0 = 永不跳过。
+        }
+    }
+    private static String runGit(List<String> args) throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>();
+        cmd.add("git");
+        cmd.addAll(args);
+
         ProcessBuilder processBuilder = new ProcessBuilder(cmd);
         processBuilder.directory(new File("."));
         processBuilder.redirectErrorStream(true);
 
         Process process = processBuilder.start();
-
-        try(var inputReader = process.inputReader(StandardCharsets.UTF_8)){
-            String diffCode = String.join("\n", inputReader.lines().toList());
+        try (var inputReader = process.inputReader(StandardCharsets.UTF_8)) {
+            String output = String.join("\n", inputReader.lines().toList());
             int exitCode = process.waitFor();
-            if (exitCode != 0){
-                throw new IOException("git diff 执行失败（退出码 " + exitCode + "）：\n" + diffCode);
+            if (exitCode != 0) {
+                throw new IOException("git 执行失败（退出码 " + exitCode + "）：\n" + output);
             }
-            return diffCode;
-        }
-
-    }
-
-    public static  long countChangedLines(String diffCode){
-        return diffCode.lines()
-                .filter(line -> line.startsWith("+") || line.startsWith("-"))
-                .filter(line->!line.startsWith("+++")&&!line.startsWith("---"))
-                .count();
-    }
-
-    private static int parseSkipThreshold() {
-        String v = System.getenv("REVIEW_SKIP_LINES");
-        if (v == null || v.isBlank()) return 10;      // 默认 10
-        try {
-            return Integer.parseInt(v);
-        } catch (NumberFormatException e) {
-            return 10;                                // 配错了就用默认
+            return output;
         }
     }
 }
