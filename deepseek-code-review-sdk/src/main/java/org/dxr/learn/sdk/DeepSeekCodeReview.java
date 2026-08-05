@@ -3,13 +3,66 @@ package org.dxr.learn.sdk;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+import org.dxr.learn.sdk.domain.model.ChatCompletionRequest;
+import org.dxr.learn.sdk.domain.model.ChatCompletionSyncResponse;
+
+import com.alibaba.fastjson2.JSON;
+
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
+/**
+ * DeepSeek 代码评审工具入口
+ * <p>
+ * 获取最近一次提交（HEAD~1..HEAD）的 diff 内容，作为代码评审的输入。
+ */
 public class DeepSeekCodeReview {
 
+    /**
+     * 程序入口：获取最近一次提交的 diff 内容并打印，作为代码评审的输入。
+     */
     public static void main(String[] args) throws IOException, InterruptedException {
         System.out.println("DeepSeekCodeReview开始执行！");
         String diffCode = getGitDiff();
         System.out.println("评审代码：\n" + diffCode);
+        String reviewResult = DeepSeekReview(diffCode);
+        System.out.println("代码评审结果：\n" + reviewResult);
+    }
+
+    private static String DeepSeekReview(String diffCode) throws IOException {
+       //1.鉴权 从环境变量读API key
+        String apiKey=System.getenv("DEEPSEEK_API_KEY");
+        if(StringUtils.isBlank(apiKey)){
+            throw new IllegalStateException("缺少环境变量 DEEPSEEK_API_KEY");
+        }
+        // 2.用模型的类构造请求体，fastJson自动序列化
+        ChatCompletionRequest requestBody = new ChatCompletionRequest();
+        requestBody.setMessages(List.of(
+                new ChatCompletionRequest.Prompt("system", "你是一个代码评审专家，你需要根据代码的 diff 内容给出代码的详细评审，并给出等级分类,优秀，及格，不太好，很差。"),
+                new ChatCompletionRequest.Prompt("user", "请根据代码的 diff 内容给出代码进行评审。\n" + diffCode)
+        ));
+        // 3.组装HTTP请求
+        Request request =new Request.Builder()
+                .url("https://api.deepseek.com/chat/completions")
+                .post(RequestBody.create(JSON.toJSONString(requestBody),MediaType.get("application/json")))
+                .header("Authorization", "Bearer " + apiKey)
+                .build();
+
+        //4.发送、校验、解析
+        OkHttpClient client =new OkHttpClient();
+        try(Response response = client.newCall(request).execute()){
+            if(!response.isSuccessful()){
+                throw new IOException("DeepSeek调用失败：HTTP" +response.code());
+            }
+            ChatCompletionSyncResponse result=JSON.parseObject(response.body().string(), ChatCompletionSyncResponse.class);
+            return result.getChoices().get(0).getMessage().getContent();
+        }
     }
 
     /**

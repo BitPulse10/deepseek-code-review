@@ -85,6 +85,12 @@
                 <version>${jgit.version}</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp-jvm</artifactId>
+                <version>5.4.0</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
