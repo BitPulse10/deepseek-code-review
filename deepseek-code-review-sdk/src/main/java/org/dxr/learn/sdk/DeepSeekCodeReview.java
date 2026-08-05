@@ -56,6 +56,9 @@ public class DeepSeekCodeReview {
        不要断言"这是冗余/未使用"。
     4. 每条问题给出：文件、行号、严重程度（高/中/低）、问题说明、修改建议。
     5. 最后输出等级：优秀 / 及格 / 不太好 / 很差，并附一句话理由。
+    6. 无罪推定：只有当输入中给出的信息能确定存在问题时才报告。
+       兼容性/环境类问题（Java 版本、依赖版本等）必须依据输入中提供的
+       项目配置（如 pom.xml）判断；输入中未提供的，不要臆测，直接跳过。
     """;
         ChatCompletionRequest requestBody = new ChatCompletionRequest();
         requestBody.setMessages(List.of(
