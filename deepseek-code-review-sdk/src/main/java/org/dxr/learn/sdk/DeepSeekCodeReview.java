@@ -33,6 +33,13 @@ public class DeepSeekCodeReview {
         System.out.println("DeepSeekCodeReview开始执行！");
         String[] refs = args.length > 0 ? args : new String[]{"HEAD~1", "HEAD"};
         String diffCode = getGitDiff(refs);
+        int skipThreshold = parseSkipThreshold();
+        long changedLines = countChangedLines(diffCode);
+        if(changedLines < skipThreshold){
+            System.out.println("本次提交变更行数小于跳过阈值，不进行代码评审。");
+            return;
+        }
+
         System.out.println("评审代码：\n" + diffCode);
         String reviewResult = DeepSeekReview(diffCode);
         System.out.println("代码评审结果：\n" + reviewResult);
@@ -112,4 +119,20 @@ public class DeepSeekCodeReview {
 
     }
 
+    public static  long countChangedLines(String diffCode){
+        return diffCode.lines()
+                .filter(line -> line.startsWith("+") || line.startsWith("-"))
+                .filter(line->!line.startsWith("+++")&&!line.startsWith("---"))
+                .count();
+    }
+
+    private static int parseSkipThreshold() {
+        String v = System.getenv("REVIEW_SKIP_LINES");
+        if (v == null || v.isBlank()) return 10;      // 默认 10
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            return 10;                                // 配错了就用默认
+        }
+    }
 }
