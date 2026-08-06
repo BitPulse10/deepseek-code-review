@@ -58,7 +58,8 @@ public class DeepSeekClient {
 
         try (Response response = httpClient.newCall(request).execute()) {
             if (!response.isSuccessful()) {
-                throw new IOException("DeepSeek调用失败：HTTP " + response.code());
+
+                throw new IOException("DeepSeek调用失败：HTTP " + response.code()+"，响应体："+response.body().string());
             }
             ChatCompletionSyncResponse result = JSON.parseObject(response.body().string(), ChatCompletionSyncResponse.class);
             return result.getChoices().getFirst().getMessage().getContent();
