@@ -1,10 +1,6 @@
 package org.dxr.learn.sdk.domain.model;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-
-import lombok.Data;
 import lombok.Getter;
-import lombok.Setter;
 
 /**
  * DeepSeek 模型枚举，定义可用的模型及其说明
