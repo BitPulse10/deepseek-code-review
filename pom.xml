@@ -59,11 +59,13 @@
                 <scope>import</scope>
             </dependency>
 
+            <!-- 显式覆盖 BOM 版本：BOM 带的 commons-lang3 3.17.0 存在 CVE-2025-48924（不受控递归），升级到官方修复版本 3.18.0 -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>3.18.0</version>
             </dependency>
+
             <!-- 下面这几个 Boot BOM 管不到，才需要自己写版本 -->
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>
