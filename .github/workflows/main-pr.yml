@@ -44,7 +44,7 @@ jobs:
                 per_page: 100,
                 page
               });
-              botComments = botComments.concat(data.filter(c => c.body && c.body.includes(marker)));
+              botComments = botComments.concat(data.filter(c => c.user.login === 'github-actions[bot]' && c.body && c.body.includes(marker)));
               if (data.length < 100) break;
               page++;
             }
@@ -82,7 +82,7 @@ jobs:
                 per_page: 100,
                 page
               });
-              botComments = botComments.concat(data.filter(c => c.body && c.body.includes(marker)));
+              botComments = botComments.concat(data.filter(c => c.user.login === 'github-actions[bot]' && c.body && c.body.includes(marker)));
               if (data.length < 100) break;
               page++;
             }
