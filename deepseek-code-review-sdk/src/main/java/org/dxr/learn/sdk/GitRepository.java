@@ -66,8 +66,10 @@ public class GitRepository {
               throw new UncheckedIOException(e);
           }
         });
-      if (!process.waitFor(60, TimeUnit.SECONDS)){
+      if (!process.waitFor(60, TimeUnit.SECONDS)) {
           process.destroyForcibly();
+          process.waitFor(5, TimeUnit.SECONDS);   // 等进程真正退出，避免资源残留
+          outputFuture.cancel(true);              // 取消输出读取 Future（后台线程随流关闭自然结束）
           throw new IOException("git 执行超时（60 秒）：" + String.join(" ", cmd));
       }
         String output;
