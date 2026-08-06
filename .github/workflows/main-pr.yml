@@ -5,6 +5,11 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,8 +29,77 @@ jobs:
       - name: Build with Maven
         run: mvn -q -DskipTests package
 
+      - name: Fetch previous review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let botComments = [];
+            let page = 1;
+            while(true){
+            const { data } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+              page
+            });
+            botComments = botComments.concat(data.filter(c => c.user.login === 'github-actions[bot]'));
+            if(data.length < 100){
+              break;
+            }
+            page++;
+            }
+            const last = botComments[botComments.length - 1];
+            fs.writeFileSync('previous-review.md', last ? last.body : '');
       - name: Run Code Review
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
           REVIEW_SKIP_LINES: "0"      # 0 = 永不跳过
         run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}
+
+      - name: Upload review result
+        uses: actions/upload-artifact@v6
+        with:
+          name: review-result
+          path: review-result.md
+
+      - name: Add review to workflow summary
+        run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment review on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('review-result.md', 'utf8');
+            let botComments = [];
+            let page = 1;
+            while (true) {
+              const { data } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+              page
+            });
+              botComments = botComments.concat(data.filter(c => c.user.login === 'github-actions[bot]'));
+              if (data.length < 100) break;
+              page++;
+            }
+            const last = botComments[botComments.length - 1];
+            if (last) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: last.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            }
