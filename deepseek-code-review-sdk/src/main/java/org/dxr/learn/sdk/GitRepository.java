@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -54,9 +55,13 @@ public class GitRepository {
         processBuilder.redirectErrorStream(true);
 
         Process process = processBuilder.start();
+        if (!process.waitFor(60, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IOException("git 执行超时（60 秒）：" + String.join(" ", cmd));
+        }
         try (var inputReader = process.inputReader(StandardCharsets.UTF_8)) {
             String output = String.join("\n", inputReader.lines().toList());
-            int exitCode = process.waitFor();
+            int exitCode = process.exitValue();
             if (exitCode != 0) {
                 throw new IOException("git 执行失败（退出码 " + exitCode + "）：\n" + output);
             }

@@ -35,7 +35,7 @@ jobs:
         run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar HEAD~1 HEAD
 
       - name: Upload review result
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: review-result
           path: review-result.md
