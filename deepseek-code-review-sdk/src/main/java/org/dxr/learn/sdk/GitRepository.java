@@ -70,19 +70,22 @@ public class GitRepository {
           process.destroyForcibly();
           throw new IOException("git 执行超时（60 秒）：" + String.join(" ", cmd));
       }
-      String output ;
-      try {
-          output = outputFuture.get();// 进程已退出 → 输出已读完 → 不会阻塞
-      } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-          throw new IOException("等待 git 输出被中断", e);
-      } catch (ExecutionException e) {
-          Throwable cause = e.getCause();
-          if (cause instanceof IOException io) {
-              throw io;
-          }
-          throw new IOException("读取 git 输出失败", cause);
-      }
+        String output;
+        try {
+            output = outputFuture.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("等待 git 输出被中断", e);
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof UncheckedIOException uio) {
+                throw uio.getCause();   // 还原 lambda 里包装的原始 IOException，原样抛出
+            }
+            if (cause instanceof IOException io) {
+                throw io;
+            }
+            throw new IOException("读取 git 输出失败", cause);
+        }
         int exitCode = process.exitValue();
         if (exitCode != 0) {
             throw new IOException("git 执行失败（退出码 " + exitCode + "）：\n" + output);
