@@ -22,7 +22,6 @@ public class DeepSeekCodeReview {
         ReviewResultFile resultFile = new ReviewResultFile();
 
         String[] refs = args.length > 0 ? args : new String[]{"HEAD~1", "HEAD"};
-        String diff = git.getDiff(refs);
 
         if (git.countChangedLines(refs) < parseSkipThreshold()) {
             String msg = "本次提交变更行数小于跳过阈值，不进行代码评审。";
@@ -30,6 +29,8 @@ public class DeepSeekCodeReview {
             log.info(msg);
             return;
         }
+
+        String diff = git.getDiff(refs);
 
         String previousReview = resultFile.readPrevious();
         String reviewResult = deepSeek.review(diff, previousReview);
