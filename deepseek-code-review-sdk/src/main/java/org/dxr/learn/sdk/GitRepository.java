@@ -2,9 +2,12 @@ package org.dxr.learn.sdk;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.StringUtils;
@@ -55,18 +58,36 @@ public class GitRepository {
         processBuilder.redirectErrorStream(true);
 
         Process process = processBuilder.start();
-        if (!process.waitFor(60, TimeUnit.SECONDS)) {
-            process.destroyForcibly();
-            throw new IOException("git 执行超时（60 秒）：" + String.join(" ", cmd));
+
+        CompletableFuture<String> outputFuture= CompletableFuture.supplyAsync(()->{
+          try(var inputReader = process.inputReader(StandardCharsets.UTF_8))     {
+              return String.join("\n", inputReader.lines().toList());
+          }catch (IOException e) {
+              throw new UncheckedIOException(e);
+          }
+        });
+      if (!process.waitFor(60, TimeUnit.SECONDS)){
+          process.destroyForcibly();
+          throw new IOException("git 执行超时（60 秒）：" + String.join(" ", cmd));
+      }
+      String output ;
+      try {
+          output = outputFuture.get();// 进程已退出 → 输出已读完 → 不会阻塞
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IOException("等待 git 输出被中断", e);
+      } catch (ExecutionException e) {
+          Throwable cause = e.getCause();
+          if (cause instanceof IOException io) {
+              throw io;
+          }
+          throw new IOException("读取 git 输出失败", cause);
+      }
+        int exitCode = process.exitValue();
+        if (exitCode != 0) {
+            throw new IOException("git 执行失败（退出码 " + exitCode + "）：\n" + output);
         }
-        try (var inputReader = process.inputReader(StandardCharsets.UTF_8)) {
-            String output = String.join("\n", inputReader.lines().toList());
-            int exitCode = process.exitValue();
-            if (exitCode != 0) {
-                throw new IOException("git 执行失败（退出码 " + exitCode + "）：\n" + output);
-            }
-            return output;
-        }
+        return output;
     }
 
     private long parseCount(String s) {
