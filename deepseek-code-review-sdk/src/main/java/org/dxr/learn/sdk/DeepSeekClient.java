@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
  * DeepSeek API 客户端：拼提示词、发请求、解析响应。
@@ -57,11 +58,12 @@ public class DeepSeekClient {
                 .build();
 
         try (Response response = httpClient.newCall(request).execute()) {
+            ResponseBody body = response.body();
+            String bodyText = body != null ? body.string() : "";
             if (!response.isSuccessful()) {
-
-                throw new IOException("DeepSeek调用失败：HTTP " + response.code()+"，响应体："+response.body().string());
+                throw new IOException("DeepSeek调用失败：HTTP " + response.code() + "，响应体：" + bodyText);
             }
-            ChatCompletionSyncResponse result = JSON.parseObject(response.body().string(), ChatCompletionSyncResponse.class);
+            ChatCompletionSyncResponse result = JSON.parseObject(bodyText, ChatCompletionSyncResponse.class);
             return result.getChoices().getFirst().getMessage().getContent();
         }
     }
