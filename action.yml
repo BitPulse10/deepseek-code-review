@@ -7,7 +7,7 @@ branding:
 
 inputs:
   base:
-    description: 'Base ref/SHA of the diff (three-dot range base...head)'
+    description: 'Base ref/SHA of the diff (git diff <base> <head>)'
     required: true
   head:
     description: 'Head ref/SHA of the diff'

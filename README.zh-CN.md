@@ -173,7 +173,7 @@ jobs:
 
 | 参数 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `base` | ✅ | - | diff 的基线 ref/SHA（三点区间 `base...head`）|
+| `base` | ✅ | - | diff 的基线 ref/SHA（`git diff <base> <head>`）|
 | `head` | ✅ | - | diff 的头 ref/SHA |
 | `api-key` | ✅ | - | DeepSeek API Key |
 | `skip-lines` | | `0` | 变更行数低于此值时跳过评审（`0` = 永不跳过）|
@@ -185,7 +185,7 @@ jobs:
 
 ```mermaid
 flowchart LR
-  A[Checkout with fetch-depth: 0] --> B[git diff base...head -U20]
+  A[Checkout with fetch-depth: 0] --> B[git diff <base> <head> -U20]
   B --> C{变更行数 < skip-lines?}
   C -- 是 --> D[写入跳过提示]
   C -- 否 --> E[读取上一轮评审]
