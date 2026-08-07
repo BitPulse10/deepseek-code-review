@@ -1,0 +1,23 @@
+name: Test Action
+
+on:
+  push:
+    branches: [test]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: BitPulse10/deepseek-code-review@test
+        with:
+          base: HEAD~1
+          head: HEAD
+          api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+          language: both
+
+      - name: Show review
+        run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
