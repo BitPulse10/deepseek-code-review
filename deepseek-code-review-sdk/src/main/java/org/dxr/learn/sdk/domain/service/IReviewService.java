@@ -7,5 +7,5 @@ package org.dxr.learn.sdk.domain.service;
  * Created on 2026-08-07
  */
 public interface IReviewService {
-    void exec(String...refs) throws Exception;
+    void exec(String... refs) throws Exception;
 }

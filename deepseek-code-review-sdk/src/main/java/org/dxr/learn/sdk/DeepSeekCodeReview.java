@@ -13,9 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DeepSeekCodeReview {
 
-
     public static void main(String[] args) throws Exception {
-       log.info("开始执行代码评审任务...");
+        log.info("开始执行代码评审任务...");
         GitRepository git = new GitRepository();
         DeepSeekClient deepSeek = new DeepSeekClient();
         ReviewResultFile resultFile = new ReviewResultFile();
@@ -24,6 +23,5 @@ public class DeepSeekCodeReview {
 
         service.exec(args.length > 0 ? args : new String[]{"HEAD~1", "HEAD"});
     }
-
 
 }
