@@ -2,33 +2,54 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-基于 **DeepSeek** 的 **git diff** AI 代码评审。本 Action 对任意 `base...head` 的变更生成评审意见，并把结果写入文件，方便接入 **PR 评论**、**Job Summary** 或 **Artifact**。
+![License](https://img.shields.io/github/license/BitPulse10/deepseek-code-review) ![GitHub stars](https://img.shields.io/github/stars/BitPulse10/deepseek-code-review)
 
-## 特性
+> **让 AI 帮你审代码 —— 免费、开源、基于 DeepSeek。**
 
-- 🧠 DeepSeek 驱动，提示词规则可配置
-- 🔁 **上一轮评审跟踪**：结合本轮 diff 与上一轮评审，指出哪些问题已解决、哪些仍存在
-- 🎚️ 跳过阈值：变更行数低于阈值时不评审
-- 📄 结果写入文件（`review-result.md`），输出渠道（PR 评论 / summary / artifact）由你的 workflow 决定
+每一次 PR / push 都会自动得到一份结构化、可读的代码评审：直接发到 PR 上、显示在 Job Summary 里、或存成 Artifact。只需要一段 YAML。
 
-## 用法
+## 为什么选 DeepSeek Code Review？
+
+|  |  |
+| --- | --- |
+| **极致性价比** | 基于 DeepSeek —— 业界最便宜的 LLM API 之一，一次评审通常只要**几分钱**。详见[官方定价](https://platform.deepseek.com/)。 |
+| **免费开源** | MIT 协议。无订阅、无按人头收费、无厂商锁定。 |
+| **一分钟接入** | 复制一段 YAML，填上 API Key，完事。 |
+| **记得上一轮** | 每次评审都会带上上一次的结论 —— 自动报告哪些问题**已修复**、哪些**仍存在**。 |
+| **三种输出渠道** | PR 评论 · Job Summary · Artifact（或者就一个文件）。 |
+| **中英双语** | 中文、英文、或中英完整版各一份。 |
+
+## 效果预览
+
+> 占位图 —— 把你的截图放到 `docs/screenshots/` 目录后，这里会自动显示。
+
+| PR 评论 | Job Summary | Artifact |
+| --- | --- | --- |
+| ![PR 评论](docs/screenshots/pr-comment.png) | ![Job Summary](docs/screenshots/job-summary.png) | ![Artifact](docs/screenshots/artifact.png) |
+
+## 快速开始
+
+**前置条件**
+
+- 一个 [DeepSeek API Key](https://platform.deepseek.com/)，存为 `DEEPSEEK_API_KEY` secret
+- `actions/checkout` 配置 `fetch-depth: 0`，保证 `base` 和 `head` 两个提交都在本地
 
 ```yaml
 steps:
   - uses: actions/checkout@v6
     with:
-      fetch-depth: 0        # 必须：保证 base 和 head 两个提交都能取到
+      fetch-depth: 0        # 必须：保证 base 和 head 提交都在本地
 
   - uses: BitPulse10/deepseek-code-review@v1
     with:
       base: ${{ github.event.pull_request.base.sha }}
       head: ${{ github.event.pull_request.head.sha }}
       api-key: ${{ secrets.DEEPSEEK_API_KEY }}
-      # skip-lines: 5      # 可选：变更行数少于 5 时跳过评审
-      # language: en       # 可选：zh（默认）/ en / both
+      # skip-lines: 5       # 可选：变更行数少于 5 时跳过评审
+      # language: both      # 可选：zh（默认）/ en / both
 ```
 
-运行后读取结果文件，自行决定怎么用：
+运行结束后，评审结果在 `review-result.md`，随便你怎么用：
 
 ```yaml
   - name: 写入 Job Summary
@@ -41,43 +62,173 @@ steps:
       path: review-result.md
 ```
 
-### 发 PR 评论（完整闭环）
+## 工作流示例
+
+### PR —— 评审 + 发/更新 PR 评论（完整闭环）
 
 ```yaml
-  - name: 在 PR 上发/更新评审评论
-    if: github.event_name == 'pull_request'
-    uses: actions/github-script@v7
-    with:
-      script: |
-        const fs = require('fs');
-        const marker = '<!-- deepseek-code-review -->';
-        const body = fs.readFileSync('review-result.md', 'utf8') + '\n\n' + marker;
-        // 分页找到机器人上一条评论并更新；没有则新建
-        // 完整脚本见本仓库 .github/workflows/main-pr.yml
+name: DeepSeek Code Review on PR
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # 把上一轮评审（如果有）写进 previous-review.md，
+      # 供 action 做问题跟踪。
+      - name: 获取上一轮评审
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- deepseek-code-review -->';
+            let comments = [];
+            let page = 1;
+            while (true) {
+              const { data } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+                page,
+              });
+              comments = comments.concat(
+                data.filter(c =>
+                  c.user.login === 'github-actions[bot]' && c.body && c.body.includes(marker)
+                )
+              );
+              if (data.length < 100) break;
+              page++;
+            }
+            const last = comments[comments.length - 1];
+            fs.writeFileSync('previous-review.md', last ? last.body.replace(marker, '').trim() : '');
+
+      - uses: BitPulse10/deepseek-code-review@v1
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: 写入 Job Summary
+        run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
+
+      # 更新机器人上一条评论，或新建一条。
+      # （分页逻辑同上，然后对 review-result.md + marker 做 updateComment / createComment）
+      - name: 在 PR 上发/更新评审评论
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- deepseek-code-review -->';
+            const body = fs.readFileSync('review-result.md', 'utf8') + '\n\n' + marker;
+            // ... 分页找到机器人上一条评论（同上）...
+            // last ? await github.rest.issues.updateComment({...}) : await github.rest.issues.createComment({...})
 ```
+
+> 可直接使用的完整脚本见 [`main-pr.yml`](.github/workflows/main-pr.yml)。
+
+### Push —— 评审整个 push，兼容分支新建/删除
+
+```yaml
+name: DeepSeek Code Review on Push
+
+on:
+  push:
+    branches-ignore: [master]
+
+jobs:
+  review:
+    # 跳过分支新建（before 全零）和分支删除（after 全零）
+    if: github.event.before != '0000000000000000000000000000000000000000' && github.event.after != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: BitPulse10/deepseek-code-review@v1
+        with:
+          base: ${{ github.event.before }}
+          head: ${{ github.event.after }}
+          api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: 写入 Job Summary
+        run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
+```
+
+> 完整示例见 [`main-push.yml`](.github/workflows/main-push.yml)。
 
 ## 输入参数
 
 | 参数 | 必填 | 默认值 | 说明 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `base` | ✅ | - | diff 的基线 ref/SHA（三点区间 `base...head`）|
 | `head` | ✅ | - | diff 的头 ref/SHA |
 | `api-key` | ✅ | - | DeepSeek API Key |
-| `skip-lines` | | `0` | 变更行数低于此值跳过评审 |
-| `language` | | `zh` | 输出语言：`zh`（默认）/ `en` / `both` |
+| `skip-lines` | | `0` | 变更行数低于此值时跳过评审（`0` = 永不跳过）|
+| `language` | | `zh` | 输出语言：`zh` / `en` / `both` |
 | `result-file` | | `review-result.md` | 评审结果输出文件 |
 | `previous-review-file` | | `previous-review.md` | 上一轮评审文件（可选，用于问题跟踪）|
 
-## 输出
+## 工作原理
 
-评审结果写入工作目录根下的 `result-file`（默认 `review-result.md`）。Action 不提供独立输出变量——后续步骤直接读文件即可。
+```mermaid
+flowchart LR
+  A[Checkout with fetch-depth: 0] --> B[git diff base...head -U20]
+  B --> C{变更行数 < skip-lines?}
+  C -- 是 --> D[写入跳过提示]
+  C -- 否 --> E[读取上一轮评审]
+  E --> F[调用 DeepSeek]
+  F --> G[写入 review-result.md]
+  G --> H[你的 workflow：PR 评论 / summary / artifact]
+```
+
+1. 执行 `git diff <base> <head> -U20` 获取变更内容；
+2. 统计变更行数，若低于 `skip-lines` 则写入"跳过"文件并结束；
+3. 可选：读取上一轮评审（`previous-review-file`）用于问题跟踪；
+4. 以结构化评审提示词调用 DeepSeek API；
+5. 把评审结果写入 `result-file`（默认 `review-result.md`）。
+
+## 输出渠道
+
+Action 只负责写文件，怎么投递由你的 workflow 决定：
+
+- **PR 评论** — 在 PR 上发/更新评论（见上文示例；带 marker 标识，只更新自己发的评论）
+- **Job Summary** — `cat review-result.md >> "$GITHUB_STEP_SUMMARY"`，显示在 Actions 运行页
+- **Artifact** — `actions/upload-artifact` 打包，网页可下载
+- **原始文件** — 其他步骤直接读 `review-result.md`
+
+## 上一轮评审跟踪
+
+如果存在上一轮评审，Action 会把它拼进提示词，并明确要求模型：
+
+- 指出本轮 diff 中哪些旧问题**已解决**；
+- 仍存在的问题**继续报告**。
+
+这样每次评审都是"跟进"而不是"从头再来"。用 `previous-review-file` 指定上一轮评审文件路径（默认 `previous-review.md`）。
 
 ## 本地开发
 
 ```bash
-mvn -q -DskipTests package
+# 构建 fat jar
+mvn -q -DskipTests clean package
+
+# 本地构建 Action 镜像
 docker build -t deepseek-review:local .
-docker run --rm -v $(pwd):/github/workspace \
+
+# 评审 HEAD~1 到 HEAD 的变更
+docker run --rm -v "$(pwd):/github/workspace" \
   -e DEEPSEEK_API_KEY=你的key deepseek-review:local HEAD~1 HEAD
 ```
 
