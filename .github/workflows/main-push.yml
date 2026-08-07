@@ -28,7 +28,7 @@ jobs:
         run: mvn -q -DskipTests package
 
       - name: Run Code Review
-        if: github.event.before != '0000000000000000000000000000000000000000'
+        if: github.event.before != '0000000000000000000000000000000000000000' && github.event.after != '0000000000000000000000000000000000000000'
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
           REVIEW_SKIP_LINES: "5"
