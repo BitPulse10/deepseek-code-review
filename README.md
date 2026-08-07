@@ -23,9 +23,17 @@ Every PR and push gets a structured, human-readable review automatically: posted
 
 > Placeholder — drop your screenshots into `docs/screenshots/` and the images appear here.
 
-| PR comment | Job summary | Artifact |
-| --- | --- | --- |
-| ![PR comment](docs/screenshots/pr-comment.png) | ![Job summary](docs/screenshots/job-summary.png) | ![Artifact](docs/screenshots/artifact.png) |
+| PR comment (中文) | PR comment (EN) |
+| --- | --- |
+| ![PR comment (中文)](docs/screenshots/pr-comment.png) | ![PR comment (EN)](docs/screenshots/pr-comment-en.png) |
+
+| Job summary (中文) | Job summary (EN) |
+| --- | --- |
+| ![Job summary (中文)](docs/screenshots/job-summary.png) | ![Job summary (EN)](docs/screenshots/job-summary-en.png) |
+
+| Artifact |
+| --- |
+| ![Artifact](docs/screenshots/artifact.png) |
 
 ## Quick Start
 
