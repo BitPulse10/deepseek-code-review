@@ -12,6 +12,13 @@ jobs:
         with:
           fetch-depth: 2
 
+      # 新增：在 runner 上（有 token）把历史 + 文件对象拉全，
+      # 容器里 git diff 就不再需要联网补对象
+      - name: Fetch full history and objects
+        run: |
+          git config remote.origin.promisor false
+          git fetch --unshallow origin
+
       - uses: BitPulse10/deepseek-code-review@test
         with:
           base: HEAD~1
