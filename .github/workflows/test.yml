@@ -12,12 +12,40 @@ jobs:
         with:
           fetch-depth: 2
 
-      # 新增：在 runner 上（有 token）把历史 + 文件对象拉全，
-      # 容器里 git diff 就不再需要联网补对象
+      # 1) runner 上、补全前：.git 里 HEAD~1 缺什么
+      - name: Debug 1 - runner before fetch
+        run: |
+          echo "git: $(git --version)"
+          git rev-parse HEAD~1 >/dev/null 2>&1 && echo "REV OK" || echo "REV FAIL"
+          git cat-file -e "HEAD~1^{tree}" >/dev/null 2>&1 && echo "tree OK" || echo "tree MISSING"
+          git cat-file -e "HEAD~1:.github/workflows/test.yml" >/dev/null 2>&1 && echo "blob OK" || echo "blob MISSING"
+          test -f .git/shallow && echo "SHALLOW: yes" || echo "SHALLOW: no"
+          git config --get remote.origin.promisor >/dev/null 2>&1 && echo "PROMISOR: yes" || echo "PROMISOR: no"
+
+      # 2) 补全对象
       - name: Fetch full history and objects
         run: |
           git config remote.origin.promisor false
           git fetch --unshallow origin
+
+      # 3) runner 上、补全后：确认对象齐了没有
+      - name: Debug 2 - runner after fetch
+        run: |
+          git rev-parse HEAD~1 >/dev/null 2>&1 && echo "REV OK" || echo "REV FAIL"
+          git cat-file -e "HEAD~1^{tree}" >/dev/null 2>&1 && echo "tree OK" || echo "tree MISSING"
+          git cat-file -e "HEAD~1:.github/workflows/test.yml" >/dev/null 2>&1 && echo "blob OK" || echo "blob MISSING"
+          test -f .git/shallow && echo "SHALLOW: yes" || echo "SHALLOW: no"
+
+      # 4) 容器内：模拟 action 环境，看同一个 .git 在容器里行不行
+      - name: Debug 3 - inside container
+        run: |
+          docker run --rm -v "$PWD":/github/workspace --workdir /github/workspace \
+            eclipse-temurin:21-jre bash -c \
+            'apt-get update -qq >/dev/null 2>&1 && apt-get install -y -qq git >/dev/null 2>&1;
+             echo "git: $(git --version)";
+             git rev-parse HEAD~1 >/dev/null 2>&1 && echo "REV OK" || echo "REV FAIL";
+             git cat-file -e "HEAD~1^{tree}" >/dev/null 2>&1 && echo "tree OK" || echo "tree MISSING";
+             git diff --numstat HEAD~1 HEAD >/dev/null 2>&1 && echo "DIFF OK" || echo "DIFF FAIL"'
 
       - uses: BitPulse10/deepseek-code-review@test
         with:
