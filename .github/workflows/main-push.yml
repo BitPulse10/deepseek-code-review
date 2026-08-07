@@ -10,13 +10,14 @@ permissions:
 
 jobs:
   build:
+    if: github.event.before != '0000000000000000000000000000000000000000' && github.event.after != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -32,7 +33,7 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
           REVIEW_SKIP_LINES: "5"
           REVIEW_LANGUAGE: both      # ← en / both / 删掉恢复中文
-        run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar HEAD~1 HEAD
+        run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar ${{ github.event.before }} ${{ github.event.after }}
 
       - name: Upload review result
         uses: actions/upload-artifact@v6
