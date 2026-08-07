@@ -88,8 +88,21 @@ public class DeepSeekClient {
         7.2 在结果中单列“上一轮问题跟踪”小节：每条列出原问题、当前状态与判定依据。
         7.3 未解决的问题必须保留并纳入本轮评审，说明其仍未满足的具体证据；严重程度如无变化则保持原等级。
         7.4 无法核验的问题标注“无法核验”，不得臆断；对本轮 diff 的评审仍遵循规则 4（格式）与规则 6（无罪推定）。
-    """;
+    """ + languageInstruction();
     }
+
+
+    /** 根据 REVIEW_LANGUAGE 生成输出语言指令：zh（默认）/ en / both。 */
+    private String languageInstruction() {
+        String lang = System.getenv("REVIEW_LANGUAGE");
+        if ("en".equalsIgnoreCase(lang)) {
+            return "\n【输出语言】Please output the entire review result in English.";
+        }
+        if ("both".equalsIgnoreCase(lang)) {
+            return "\n【输出语言】请使用中英双语输出评审结果，每条内容先中文、后英文。";
+        }
+        return "\n【输出语言】请使用中文输出评审结果。";
+    }
 
     private String buildUserContent(String diff, String previousReview) {
         String content = "请根据代码的 diff 内容给出代码进行评审。\n" + diff;
