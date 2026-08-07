@@ -12,7 +12,7 @@ import lombok.Data;
  */
 
 @Data
-public class ChatCompletionSyncResponse {
+public class ChatCompletionSyncResponseDTO {
     /** 响应唯一标识 */
     private String id;
     /** 候选生成结果列表，通常包含一个或多个可选答案 */
