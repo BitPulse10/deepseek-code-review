@@ -20,8 +20,7 @@ public abstract class AbstractReviewService implements IReviewService {
     protected final ReviewResultFile resultFile;
 
     protected AbstractReviewService(GitRepository git, DeepSeekClient deepSeek,
-            ReviewResultFile resultFile
-    ){
+                                     ReviewResultFile resultFile) {
         this.git = git;
         this.deepSeek = deepSeek;
         this.resultFile = resultFile;
@@ -29,7 +28,7 @@ public abstract class AbstractReviewService implements IReviewService {
 
     /** 流程骨架：final 防止子类篡改顺序。 */
     @Override
-    public void exec(String... refs) throws Exception {
+    public final void exec(String... refs) throws Exception {
         // 1. 跳过阈值判断
         if (git.countChangedLines(refs) < skipThreshold()) {
             String msg = "本次提交变更行数小于跳过阈值，不进行代码评审。";

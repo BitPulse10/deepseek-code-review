@@ -14,7 +14,7 @@ public class DeepSeekReviewService extends AbstractReviewService {
     private static final int DEFAULT_SKIP_LINES = 0;   // 默认永不跳过，需显式开启
 
     public DeepSeekReviewService(GitRepository git, DeepSeekClient deepSeek,
-            ReviewResultFile resultFile) {
+                                  ReviewResultFile resultFile) {
         super(git, deepSeek, resultFile);
     }
     @Override
@@ -29,13 +29,13 @@ public class DeepSeekReviewService extends AbstractReviewService {
             return DEFAULT_SKIP_LINES;
         }
     }
-        @Override
-        protected String loadPreviousReview() throws Exception {
-            return resultFile.readPrevious();
-        }
+    @Override
+    protected String loadPreviousReview() throws Exception {
+        return resultFile.readPrevious();
+    }
 
-        @Override
-        protected void writeResult(String content) throws Exception {
-            resultFile.write(content);
-        }
+    @Override
+    protected void writeResult(String content) throws Exception {
+        resultFile.write(content);
+    }
 }
