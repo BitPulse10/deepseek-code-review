@@ -51,6 +51,8 @@ public class GitRepository {
     private String runGit(List<String> args) throws IOException, InterruptedException {
         List<String> cmd = new ArrayList<>();
         cmd.add("git");
+        cmd.add("-c");
+        cmd.add("safe.directory=" + new File(".").getCanonicalPath());
         cmd.addAll(args);
 
         ProcessBuilder processBuilder = new ProcessBuilder(cmd);
