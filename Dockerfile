@@ -9,6 +9,6 @@ FROM eclipse-temurin:21-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /src/deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar /app/review.jar
+COPY --from=build /src/deepseek-code-review-sdk/target/deepseek-code-review-sdk-*-all.jar /app/review.jar
 WORKDIR /github/workspace
 ENTRYPOINT ["java", "-jar", "/app/review.jar"]

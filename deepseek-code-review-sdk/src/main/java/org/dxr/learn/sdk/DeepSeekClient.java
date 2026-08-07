@@ -99,7 +99,7 @@ public class DeepSeekClient {
             return "\n【输出语言】Please output the entire review result in English.";
         }
         if ("both".equalsIgnoreCase(lang)) {
-            return "\n【输出语言】请使用中英双语输出评审结果，每条内容先中文、后英文。";
+            return "\n【输出语言】请以中英双语各输出一份完整的评审报告：先完整输出【中文版】评审报告，再完整输出【English Version】评审报告；两份各自独立完整、结构一致，不要逐条中英交替，也不要省略内容。";
         }
         return "\n【输出语言】请使用中文输出评审结果。";
     }
