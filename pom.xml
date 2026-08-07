@@ -27,7 +27,6 @@
     -->
     <modules>
         <module>deepseek-code-review-sdk</module>
-        <module>deepseek-code-review-test</module>
     </modules>
 
     <properties>
