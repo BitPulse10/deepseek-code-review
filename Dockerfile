@@ -8,7 +8,8 @@ RUN mvn -q -DskipTests package
 FROM eclipse-temurin:21-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --global --add safe.directory /github/workspace
 COPY --from=build /src/deepseek-code-review-sdk/target/deepseek-code-review-sdk-*-all.jar /app/review.jar
 WORKDIR /github/workspace
 ENTRYPOINT ["java", "-jar", "/app/review.jar"]
