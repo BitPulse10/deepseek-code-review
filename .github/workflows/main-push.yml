@@ -31,6 +31,7 @@ jobs:
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
           REVIEW_SKIP_LINES: "5"
+          REVIEW_LANGUAGE: both      # ← en / both / 删掉恢复中文
         run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar HEAD~1 HEAD
 
       - name: Upload review result

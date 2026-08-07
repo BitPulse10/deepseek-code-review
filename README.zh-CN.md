@@ -25,6 +25,7 @@ steps:
       head: ${{ github.event.pull_request.head.sha }}
       api-key: ${{ secrets.DEEPSEEK_API_KEY }}
       # skip-lines: 5      # 可选：变更行数少于 5 时跳过评审
+      # language: en       # 可选：zh（默认）/ en / both
 ```
 
 运行后读取结果文件，自行决定怎么用：
@@ -63,6 +64,7 @@ steps:
 | `head` | ✅ | - | diff 的头 ref/SHA |
 | `api-key` | ✅ | - | DeepSeek API Key |
 | `skip-lines` | | `0` | 变更行数低于此值跳过评审 |
+| `language` | | `zh` | 输出语言：`zh`（默认）/ `en` / `both` |
 | `result-file` | | `review-result.md` | 评审结果输出文件 |
 | `previous-review-file` | | `previous-review.md` | 上一轮评审文件（可选，用于问题跟踪）|
 

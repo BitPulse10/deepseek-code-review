@@ -25,6 +25,7 @@ steps:
       head: ${{ github.event.pull_request.head.sha }}
       api-key: ${{ secrets.DEEPSEEK_API_KEY }}
       # skip-lines: 5      # optional: skip review when changed lines < 5
+      # language: en       # optional: zh (default) / en / both
 ```
 
 After the action runs, read the result and decide what to do with it:
@@ -63,6 +64,7 @@ After the action runs, read the result and decide what to do with it:
 | `head` | ✅ | - | Head ref/SHA of the diff |
 | `api-key` | ✅ | - | DeepSeek API key |
 | `skip-lines` | | `0` | Skip review when changed lines are below this threshold |
+| `language` | | `zh` | Output language: `zh` (default), `en`, `both` |
 | `result-file` | | `review-result.md` | File to write the review result into |
 | `previous-review-file` | | `previous-review.md` | Optional previous review for issue-resolution tracking |
 

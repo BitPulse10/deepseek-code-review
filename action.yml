@@ -1,0 +1,46 @@
+name: 'DeepSeek Code Review'
+description: 'AI code review for git diffs powered by DeepSeek — output feeds PR comments, job summaries and artifacts'
+author: 'BitPulse10'
+branding:
+  icon: 'code'
+  color: 'blue'
+
+inputs:
+  base:
+    description: 'Base ref/SHA of the diff (three-dot range base...head)'
+    required: true
+  head:
+    description: 'Head ref/SHA of the diff'
+    required: true
+  api-key:
+    description: 'DeepSeek API key'
+    required: true
+  skip-lines:
+    description: 'Skip review when changed lines are below this threshold'
+    required: false
+    default: '0'
+  language:
+    description: 'Output language: zh (Chinese, default), en (English), both (bilingual)'
+    required: false
+    default: 'zh'
+  result-file:
+    description: 'File to write the review result into'
+    required: false
+    default: 'review-result.md'
+  previous-review-file:
+    description: 'Optional previous review for issue-resolution tracking'
+    required: false
+    default: 'previous-review.md'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  env:
+    DEEPSEEK_API_KEY: ${{ inputs.api-key }}
+    REVIEW_SKIP_LINES: ${{ inputs.skip-lines }}
+    REVIEW_LANGUAGE: ${{ inputs.language }}
+    REVIEW_RESULT_FILE: ${{ inputs.result-file }}
+    PREVIOUS_REVIEW_FILE: ${{ inputs.previous-review-file }}
+  args:
+    - ${{ inputs.base }}
+    - ${{ inputs.head }}
