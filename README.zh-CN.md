@@ -23,9 +23,17 @@
 
 > 占位图 —— 把你的截图放到 `docs/screenshots/` 目录后，这里会自动显示。
 
-| PR 评论 | Job Summary | Artifact |
-| --- | --- | --- |
-| ![PR 评论](docs/screenshots/pr-comment.png) | ![Job Summary](docs/screenshots/job-summary.png) | ![Artifact](docs/screenshots/artifact.png) |
+| PR 评论（中文版） | PR 评论（英文版） |
+| --- | --- |
+| ![PR 评论（中文版）](docs/screenshots/pr-comment.png) | ![PR 评论（英文版）](docs/screenshots/pr-comment-en.png) |
+
+| Job Summary（中文版） | Job Summary（英文版） |
+| --- | --- |
+| ![Job Summary（中文版）](docs/screenshots/job-summary.png) | ![Job Summary（英文版）](docs/screenshots/job-summary-en.png) |
+
+| Artifact |
+| --- |
+| ![Artifact](docs/screenshots/artifact.png) |
 
 ## 快速开始
 
