@@ -2,7 +2,7 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 COPY . /src
 WORKDIR /src
-RUN mvn -q -DskipTests package
+RUN mvn -q -DskipTests clean package
 
 # ---------- 阶段 2：运行环境（只要 JRE + git + jar）----------
 FROM eclipse-temurin:21-jre
