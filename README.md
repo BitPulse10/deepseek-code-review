@@ -174,7 +174,7 @@ jobs:
 
 | Name | Required | Default | Description |
 | --- | --- | --- | --- |
-| `base` | ✅ | - | Base ref/SHA of the diff (three-dot range `base...head`) |
+| `base` | ✅ | - | Base ref/SHA of the diff (`git diff <base> <head>`) |
 | `head` | ✅ | - | Head ref/SHA of the diff |
 | `api-key` | ✅ | - | DeepSeek API key |
 | `skip-lines` | | `0` | Skip review when changed lines are below this threshold (`0` = never skip) |
@@ -186,7 +186,7 @@ jobs:
 
 ```mermaid
 flowchart LR
-  A[Checkout with fetch-depth: 0] --> B[git diff base...head -U20]
+  A[Checkout with fetch-depth: 0] --> B[git diff <base> <head> -U20]
   B --> C{Changed lines < skip-lines?}
   C -- yes --> D[Write skip message]
   C -- no --> E[Load previous review]
