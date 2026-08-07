@@ -13,7 +13,7 @@ import lombok.Data;
  */
 
 @Data
-public class ChatCompletionRequest {
+public class ChatCompletionRequestDTO {
     /** 使用的模型名称，默认使用 DeepSeek V4 Flash 模型 */
     private String model=Model.DEEPSEEK_V4_FLASH.getModel();
     /** 对话消息列表，按顺序排列组成一段对话上下文 */

@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.StringUtils;
-import org.dxr.learn.sdk.domain.model.ChatCompletionRequest;
-import org.dxr.learn.sdk.domain.model.ChatCompletionSyncResponse;
+import org.dxr.learn.sdk.domain.model.ChatCompletionRequestDTO;
+import org.dxr.learn.sdk.domain.model.ChatCompletionSyncResponseDTO;
 
 import com.alibaba.fastjson2.JSON;
 
@@ -45,10 +45,10 @@ public class DeepSeekClient {
             throw new IllegalStateException("缺少环境变量 DEEPSEEK_API_KEY");
         }
 
-        ChatCompletionRequest requestBody = new ChatCompletionRequest();
+        ChatCompletionRequestDTO requestBody = new ChatCompletionRequestDTO();
         requestBody.setMessages(List.of(
-                new ChatCompletionRequest.Prompt("system", buildSystemPrompt()),
-                new ChatCompletionRequest.Prompt("user", buildUserContent(diff, previousReview))
+                new ChatCompletionRequestDTO.Prompt("system", buildSystemPrompt()),
+                new ChatCompletionRequestDTO.Prompt("user", buildUserContent(diff, previousReview))
         ));
 
         Request request = new Request.Builder()
@@ -63,7 +63,7 @@ public class DeepSeekClient {
             if (!response.isSuccessful()) {
                 throw new IOException("DeepSeek调用失败：HTTP " + response.code() + "，响应体：" + bodyText);
             }
-            ChatCompletionSyncResponse result = JSON.parseObject(bodyText, ChatCompletionSyncResponse.class);
+            ChatCompletionSyncResponseDTO result = JSON.parseObject(bodyText, ChatCompletionSyncResponseDTO.class);
             return result.getChoices().getFirst().getMessage().getContent();
         }
     }
