@@ -139,8 +139,38 @@ jobs:
             const fs = require('fs');
             const marker = '<!-- deepseek-code-review -->';
             const body = fs.readFileSync('review-result.md', 'utf8') + '\n\n' + marker;
-            // ... paging to find the last bot comment (same as above) ...
-            // last ? await github.rest.issues.updateComment({...}) : await github.rest.issues.createComment({...})
+            let botComments = [];
+            let page = 1;
+            while (true) {
+              const { data } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                per_page: 100,
+                page
+              });
+              botComments = botComments.concat(data.filter(c =>
+                c.user.login === 'github-actions[bot]' && c.body && c.body.includes(marker)
+              ));
+              if (data.length < 100) break;
+              page++;
+            }
+            const last = botComments[botComments.length - 1];
+            if (last) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: last.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            }
 ```
 
 > The complete, production-ready scripts live in [`main-pr.yml`](.github/workflows/main-pr.yml).
