@@ -21,8 +21,6 @@ Every PR and push gets a structured, human-readable review automatically: posted
 
 ## Screenshots
 
-> Placeholder — drop your screenshots into `docs/screenshots/` and the images appear here.
-
 | PR comment (中文) | PR comment (EN) |
 | --- | --- |
 | ![PR comment (中文)](docs/screenshots/pr-comment.png) | ![PR comment (EN)](docs/screenshots/pr-comment-en.png) |
@@ -194,8 +192,8 @@ jobs:
 
 ```mermaid
 flowchart LR
-  A[Checkout with fetch-depth: 0] --> B[git diff <base> <head> -U20]
-  B --> C{Changed lines < skip-lines?}
+  A[Checkout with fetch-depth: 0] --> B["git diff <base> <head> -U20"]
+  B --> C{"Changed lines < skip-lines?"}
   C -- yes --> D[Write skip message]
   C -- no --> E[Load previous review]
   E --> F[Call DeepSeek]
