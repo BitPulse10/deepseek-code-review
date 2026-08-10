@@ -35,18 +35,6 @@ Every PR and push gets a structured, human-readable review automatically: posted
 
 ## Quick Start
 
-**Prerequisites**
-
-- A [DeepSeek API key](https://platform.deepseek.com/) — sign up, then create a key under **API Keys**
-- Add it as a GitHub Actions secret named `DEEPSEEK_API_KEY`:
-  1. Go to your repository → **Settings** → **Secrets and variables** → **Actions**
-  2. Click **New repository secret**
-  3. **Name**: `DEEPSEEK_API_KEY`, **Value**: paste your key → **Add secret**
-  4. Reference it in workflows as `${{ secrets.DEEPSEEK_API_KEY }}` — never hardcode the key in YAML
-- `actions/checkout` with `fetch-depth: 0` — required: the review runs `git diff <base> <head>`, so both commits must exist locally (the default shallow clone keeps only the latest commit)
-  - **PR**: `base` = `${{ github.event.pull_request.base.sha }}`, `head` = `${{ github.event.pull_request.head.sha }}`
-  - **Push**: `base` = `${{ github.event.before }}`, `head` = `${{ github.event.after }}`
-
 ```yaml
 steps:
   - uses: actions/checkout@v6
@@ -75,6 +63,17 @@ When the action finishes, the review is in `review-result.md`. Use it however yo
       path: review-result.md
 ```
 
+**Before you run**
+
+- A [DeepSeek API key](https://platform.deepseek.com/) — sign up, then create a key under **API Keys**
+- Add it as a GitHub Actions secret named `DEEPSEEK_API_KEY`:
+  1. Go to your repository → **Settings** → **Secrets and variables** → **Actions**
+  2. Click **New repository secret**
+  3. **Name**: `DEEPSEEK_API_KEY`, **Value**: paste your key → **Add secret**
+  4. Reference it in workflows as `${{ secrets.DEEPSEEK_API_KEY }}` — never hardcode the key in YAML
+- `actions/checkout` with `fetch-depth: 0` — required: the review runs `git diff <base> <head>`, so both commits must exist locally (the default shallow clone keeps only the latest commit)
+  - **PR**: `base` = `${{ github.event.pull_request.base.sha }}`, `head` = `${{ github.event.pull_request.head.sha }}`
+  - **Push**: `base` = `${{ github.event.before }}`, `head` = `${{ github.event.after }}`
 ## Workflow Examples
 
 ### PR — review + post/update a PR comment (closed loop)

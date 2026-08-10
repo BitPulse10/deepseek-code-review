@@ -35,18 +35,6 @@
 
 ## 快速开始
 
-**前置条件**
-
-- 一个 [DeepSeek API Key](https://platform.deepseek.com/) — 注册后，在 **API Keys** 页面创建一个
-- 把它存成 GitHub Actions 的 secret，名字叫 `DEEPSEEK_API_KEY`：
-  1. 打开仓库 → **Settings** → **Secrets and variables** → **Actions**
-  2. 点 **New repository secret**
-  3. **Name** 填 `DEEPSEEK_API_KEY`，**Value** 粘贴你的 Key → **Add secret**
-  4. 在 workflow 里用 `${{ secrets.DEEPSEEK_API_KEY }}` 引用，**不要把 Key 直接写进 YAML**
-- `actions/checkout` 配置 `fetch-depth: 0` — 必须：评审要执行 `git diff <base> <head>`，两个提交都得在本地（GitHub 默认浅克隆只保留最近 1 个提交）
-  - **PR 场景**：`base` = `${{ github.event.pull_request.base.sha }}`，`head` = `${{ github.event.pull_request.head.sha }}`
-  - **Push 场景**：`base` = `${{ github.event.before }}`，`head` = `${{ github.event.after }}`
-
 ```yaml
 steps:
   - uses: actions/checkout@v6
@@ -75,6 +63,17 @@ steps:
       path: review-result.md
 ```
 
+**运行前准备**
+
+- 一个 [DeepSeek API Key](https://platform.deepseek.com/) — 注册后，在 **API Keys** 页面创建一个
+- 把它存成 GitHub Actions 的 secret，名字叫 `DEEPSEEK_API_KEY`：
+  1. 打开仓库 → **Settings** → **Secrets and variables** → **Actions**
+  2. 点 **New repository secret**
+  3. **Name** 填 `DEEPSEEK_API_KEY`，**Value** 粘贴你的 Key → **Add secret**
+  4. 在 workflow 里用 `${{ secrets.DEEPSEEK_API_KEY }}` 引用，**不要把 Key 直接写进 YAML**
+- `actions/checkout` 配置 `fetch-depth: 0` — 必须：评审要执行 `git diff <base> <head>`，两个提交都得在本地（GitHub 默认浅克隆只保留最近 1 个提交）
+  - **PR 场景**：`base` = `${{ github.event.pull_request.base.sha }}`，`head` = `${{ github.event.pull_request.head.sha }}`
+  - **Push 场景**：`base` = `${{ github.event.before }}`，`head` = `${{ github.event.after }}`
 ## 工作流示例
 
 ### PR —— 评审 + 发/更新 PR 评论（完整闭环）
