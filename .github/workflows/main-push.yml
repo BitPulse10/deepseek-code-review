@@ -36,7 +36,7 @@ jobs:
         run: java -jar deepseek-code-review-sdk/target/deepseek-code-review-sdk-1.0-all.jar ${{ github.event.before }} ${{ github.event.after }}
 
       - name: Upload review result
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: review-result
           path: review-result.md
