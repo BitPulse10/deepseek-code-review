@@ -21,8 +21,6 @@
 
 ## 效果预览
 
-> 占位图 —— 把你的截图放到 `docs/screenshots/` 目录后，这里会自动显示。
-
 | PR 评论（中文版） | PR 评论（英文版） |
 | --- | --- |
 | ![PR 评论（中文版）](docs/screenshots/pr-comment.png) | ![PR 评论（英文版）](docs/screenshots/pr-comment-en.png) |
@@ -193,8 +191,8 @@ jobs:
 
 ```mermaid
 flowchart LR
-  A[Checkout with fetch-depth: 0] --> B[git diff <base> <head> -U20]
-  B --> C{变更行数 < skip-lines?}
+  A[Checkout with fetch-depth: 0] --> B["git diff <base> <head> -U20"]
+  B --> C{"变更行数 < skip-lines?"}
   C -- 是 --> D[写入跳过提示]
   C -- 否 --> E[读取上一轮评审]
   E --> F[调用 DeepSeek]
