@@ -31,11 +31,10 @@ inputs:
     description: 'Optional previous review for issue-resolution tracking'
     required: false
     default: 'previous-review.md'
-  inputs:
-    stream:
-      description: 'Stream the review to the job log (true) or wait for the full result (false)'
-      required: true
-      default: 'false'
+  stream:
+    description: 'Stream the review to the job log (true) or wait for the full result (false)'
+    required: false
+    default: 'true'
 runs:
   using: 'docker'
   image: 'Dockerfile'
