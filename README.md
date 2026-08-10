@@ -18,6 +18,7 @@ Every PR and push gets a structured, human-readable review automatically: posted
 | **Remembers last time** | Includes the previous review in every new one — reports which issues are **fixed** and which are **still open**. |
 | **Three output channels** | PR comment · job summary · artifact (or just a file). |
 | **Bilingual** | Chinese, English, or a complete report in both. |
+| **Streaming output** | The review types out live in the Actions log while you wait — no more staring at a blank build. |
 
 ## Screenshots
 
@@ -48,6 +49,7 @@ steps:
       api-key: ${{ secrets.DEEPSEEK_API_KEY }}
       # skip-lines: 5       # optional: skip review when changed lines < 5
       # language: both      # optional: zh (default) / en / both
+      # stream: false       # optional: wait for the full result instead of streaming
 ```
 
 When the action finishes, the review is in `review-result.md`. Use it however you like:
@@ -223,6 +225,7 @@ jobs:
 | `language` | | `zh` | Output language: `zh` / `en` / `both` |
 | `result-file` | | `review-result.md` | File to write the review result into |
 | `previous-review-file` | | `previous-review.md` | Optional previous review used for issue-resolution tracking |
+| `stream` | | `true` | Stream the review to the job log (`true`) or wait for the full result (`false`) |
 
 ## How It Works
 
