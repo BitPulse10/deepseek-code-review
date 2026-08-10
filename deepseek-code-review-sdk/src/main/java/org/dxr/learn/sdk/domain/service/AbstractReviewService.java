@@ -1,8 +1,8 @@
 package org.dxr.learn.sdk.domain.service;
 
-import org.dxr.learn.sdk.DeepSeekClient;
-import org.dxr.learn.sdk.GitRepository;
-import org.dxr.learn.sdk.ReviewResultFile;
+import org.dxr.learn.sdk.domain.util.DeepSeekClient;
+import org.dxr.learn.sdk.domain.util.GitRepository;
+import org.dxr.learn.sdk.domain.util.ReviewResultFile;
 
 import lombok.extern.slf4j.Slf4j;
 
