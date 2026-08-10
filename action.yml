@@ -31,7 +31,11 @@ inputs:
     description: 'Optional previous review for issue-resolution tracking'
     required: false
     default: 'previous-review.md'
-
+  inputs:
+    stream:
+      description: 'Stream the review to the job log (true) or wait for the full result (false)'
+      required: true
+      default: 'false'
 runs:
   using: 'docker'
   image: 'Dockerfile'
@@ -41,6 +45,7 @@ runs:
     REVIEW_LANGUAGE: ${{ inputs.language }}
     REVIEW_RESULT_FILE: ${{ inputs.result-file }}
     PREVIOUS_REVIEW_FILE: ${{ inputs.previous-review-file }}
+    REVIEW_STREAM: ${{ inputs.stream }}
   args:
     - ${{ inputs.base }}
     - ${{ inputs.head }}

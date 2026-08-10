@@ -18,6 +18,7 @@
 | **记得上一轮** | 每次评审都会带上上一次的结论 —— 自动报告哪些问题**已修复**、哪些**仍存在**。 |
 | **三种输出渠道** | PR 评论 · Job Summary · Artifact（或者就一个文件）。 |
 | **中英双语** | 中文、英文、或中英完整版各一份。 |
+| **流式输出** | 评审内容在 Actions 实时日志里逐字输出，等 build 的时候不无聊。 |
 
 ## 效果预览
 
@@ -48,6 +49,7 @@ steps:
       api-key: ${{ secrets.DEEPSEEK_API_KEY }}
       # skip-lines: 5       # 可选：变更行数少于 5 时跳过评审
       # language: both      # 可选：zh（默认）/ en / both
+      # stream: false       # 可选：关闭流式，等完整结果一次性返回
 ```
 
 运行结束后，评审结果在 `review-result.md`，随便你怎么用：
@@ -222,6 +224,7 @@ jobs:
 | `language` | | `zh` | 输出语言：`zh` / `en` / `both` |
 | `result-file` | | `review-result.md` | 评审结果输出文件 |
 | `previous-review-file` | | `previous-review.md` | 上一轮评审文件（可选，用于问题跟踪）|
+| `stream` | | `true` | 流式输出到 job 日志（`true`）/ 等待完整结果后一次性返回（`false`）|
 
 ## 工作原理
 
