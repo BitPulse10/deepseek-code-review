@@ -1,4 +1,4 @@
-package org.dxr.learn.sdk;
+package org.dxr.learn.sdk.domain.util;
 
 import java.io.File;
 import java.io.IOException;

@@ -1,9 +1,9 @@
 package org.dxr.learn.sdk.domain.service.impl;
 
 import org.apache.commons.lang3.StringUtils;
-import org.dxr.learn.sdk.DeepSeekClient;
-import org.dxr.learn.sdk.GitRepository;
-import org.dxr.learn.sdk.ReviewResultFile;
+import org.dxr.learn.sdk.domain.util.DeepSeekClient;
+import org.dxr.learn.sdk.domain.util.GitRepository;
+import org.dxr.learn.sdk.domain.util.ReviewResultFile;
 import org.dxr.learn.sdk.domain.service.AbstractReviewService;
 
 /**

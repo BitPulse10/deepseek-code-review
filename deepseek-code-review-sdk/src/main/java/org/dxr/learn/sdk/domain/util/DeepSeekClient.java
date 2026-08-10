@@ -1,4 +1,4 @@
-package org.dxr.learn.sdk;
+package org.dxr.learn.sdk.domain.util;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -55,7 +55,7 @@ public class DeepSeekClient {
 
         ChatCompletionRequestDTO requestBody = new ChatCompletionRequestDTO();
         requestBody.setStream(stream);
-        requestBody.setMessages(List.of(
+        requestBody.setPrompts(List.of(
                 new ChatCompletionRequestDTO.Prompt("system", buildSystemPrompt()),
                 new ChatCompletionRequestDTO.Prompt("user", buildUserContent(diff, previousReview))
         ));

@@ -21,7 +21,7 @@ public class ChatCompletionRequestDTO {
     /**
      * 对话消息列表，按顺序排列组成一段对话上下文
      */
-    private List<Prompt> messages;
+    private List<Prompt> prompts;
     /** 是否流式返回（SSE），由调用方按 REVIEW_STREAM 设置 */
     private boolean stream=false;
 
