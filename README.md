@@ -64,7 +64,7 @@ When the action finishes, the review is in `review-result.md`. Use it however yo
     run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
 
   - name: Upload review as artifact
-    uses: actions/upload-artifact@v6
+    uses: actions/upload-artifact@v7
     with:
       name: review-result
       path: review-result.md
@@ -246,5 +246,6 @@ docker run --rm -v "$(pwd):/github/workspace" \
 This project is inspired by [fuzhengwei](https://github.com/fuzhengwei) (小傅哥)'s `openai-code-review` tutorial project, and has been originally refactored by me. I highly recommend fuzhengwei's Knowledge Planet (知识星球).
 
 ## License
+
 
 [MIT](LICENSE)
