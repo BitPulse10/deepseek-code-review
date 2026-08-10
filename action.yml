@@ -1,5 +1,5 @@
 name: 'DeepSeek Code Review'
-description: 'AI code review for git diffs powered by DeepSeek — output feeds PR comments, job summaries and artifacts'
+description: 'Free & open-source AI code review for PRs and pushes, powered by DeepSeek — PR comments, job summaries, artifacts, bilingual'
 author: 'BitPulse10'
 branding:
   icon: 'code'
