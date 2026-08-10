@@ -42,7 +42,6 @@ public abstract class AbstractReviewService implements IReviewService {
         String previousReview = loadPreviousReview();
         // 4. 调用 AI 评审
         String reviewResult = deepSeek.review(diff, previousReview);
-        log.info("代码评审结果：\n{}", reviewResult);
         // 5. 结果输出
         writeResult(reviewResult);
     }

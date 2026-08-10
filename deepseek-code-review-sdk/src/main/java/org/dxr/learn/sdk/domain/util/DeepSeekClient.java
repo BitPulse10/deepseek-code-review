@@ -14,7 +14,6 @@ import org.dxr.learn.sdk.domain.model.ChatCompletionSyncResponseDTO;
 
 import com.alibaba.fastjson2.JSON;
 
-import lombok.extern.slf4j.Slf4j;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -25,7 +24,6 @@ import okhttp3.ResponseBody;
 /**
  * DeepSeek API 客户端：拼提示词、发请求、解析响应。
  */
-@Slf4j
 public class DeepSeekClient {
 
     private final OkHttpClient httpClient;
@@ -119,7 +117,9 @@ public class DeepSeekClient {
                 throw new IOException("DeepSeek调用失败：HTTP " + response.code() + "，响应体：" + bodyText);
             }
             ChatCompletionSyncResponseDTO result = JSON.parseObject(bodyText, ChatCompletionSyncResponseDTO.class);
-            return result.getChoices().getFirst().getMessage().getContent();
+            String content = result.getChoices().getFirst().getMessage().getContent();
+            System.out.println(content);
+            return content;
         }
     }
 
