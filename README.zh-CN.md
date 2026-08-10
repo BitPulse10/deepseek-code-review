@@ -64,7 +64,7 @@ steps:
     run: cat review-result.md >> "$GITHUB_STEP_SUMMARY"
 
   - name: 上传为 Artifact
-    uses: actions/upload-artifact@v6
+    uses: actions/upload-artifact@v7
     with:
       name: review-result
       path: review-result.md
