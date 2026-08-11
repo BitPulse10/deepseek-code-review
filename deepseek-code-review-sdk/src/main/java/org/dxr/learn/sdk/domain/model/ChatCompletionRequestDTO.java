@@ -23,7 +23,7 @@ public class ChatCompletionRequestDTO {
      */
     private List<Prompt> prompts;
     /** 是否流式返回（SSE），由调用方按 REVIEW_STREAM 设置 */
-    private boolean stream=false;
+    private boolean stream = false;
 
 
     /**
