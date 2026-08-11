@@ -53,7 +53,7 @@ public class DeepSeekClient {
 
         ChatCompletionRequestDTO requestBody = new ChatCompletionRequestDTO();
         requestBody.setStream(stream);
-        requestBody.setPrompts(List.of(
+        requestBody.setMessages(List.of(
                 new ChatCompletionRequestDTO.Prompt("system", buildSystemPrompt()),
                 new ChatCompletionRequestDTO.Prompt("user", buildUserContent(diff, previousReview))
         ));
