@@ -47,7 +47,7 @@ jobs:
               botComments = botComments.concat(data.filter(c => c.user.login === 'github-actions[bot]' && c.body && c.body.includes(marker)));
               if (data.length < 100) break;
               page++;
-            }
+            } 
             const last = botComments[botComments.length - 1];
             fs.writeFileSync('previous-review.md', last ? last.body.replace(marker, '').trim() : '');
       - name: Run Code Review
