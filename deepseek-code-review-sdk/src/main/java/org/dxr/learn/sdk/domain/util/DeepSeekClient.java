@@ -49,7 +49,7 @@ public class DeepSeekClient {
             throw new IllegalStateException("缺少环境变量 DEEPSEEK_API_KEY");
         }
         boolean stream = System.getenv("REVIEW_STREAM") == null
-                || Boolean.parseBoolean(System.getenv("REVIEW_STREAM"));   // 默认 true
+                || Boolean.parseBoolean(System.getenv("REVIEW_STREAM"));   // 默认 false
 
         ChatCompletionRequestDTO requestBody = new ChatCompletionRequestDTO();
         requestBody.setStream(stream);

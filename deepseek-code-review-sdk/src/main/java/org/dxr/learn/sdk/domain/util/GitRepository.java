@@ -18,7 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 public class GitRepository {
 
     /**
-     * 执行 git diff &lt;refs&gt; -U20，返回 diff 内容。
+     * 执行 git diff <refs> -U20，返回 diff 内容。
      * 退出码非 0 说明 git 执行失败，直接抛异常。
      */
     public String getDiff(String... refs) throws IOException, InterruptedException {
