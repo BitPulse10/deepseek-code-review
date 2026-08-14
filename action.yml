@@ -33,7 +33,7 @@ inputs:
     default: 'previous-review.md'
   stream:
     description: 'Stream the review to the job log (true) or wait for the full result (false)'
-    required: true
+    required: false
     default: 'false'
 runs:
   using: 'docker'
