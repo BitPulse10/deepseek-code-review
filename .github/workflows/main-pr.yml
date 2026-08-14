@@ -50,6 +50,7 @@ jobs:
             } 
             const last = botComments[botComments.length - 1];
             fs.writeFileSync('previous-review.md', last ? last.body.replace(marker, '').trim() : '');
+
       - name: Run Code Review
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # ← 关键
