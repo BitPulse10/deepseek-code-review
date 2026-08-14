@@ -1,10 +1,10 @@
 # DeepSeek Code Review
 
-[English](README.md) | [??](README.zh-CN.md)
+[English](README.md) | [中文](README.zh-CN.md)
 
 ![License](https://img.shields.io/github/license/BitPulse10/deepseek-code-review) ![GitHub stars](https://img.shields.io/github/stars/BitPulse10/deepseek-code-review)
 
-> **AI code review on autopilot ? free, open source, and powered by DeepSeek.**
+> **AI code review on autopilot — free, open source, and powered by DeepSeek.**
 
 Every PR and push gets a structured, human-readable review automatically: posted to the PR, shown in the job summary, or saved as an artifact. One YAML file is all it takes.
 
@@ -14,8 +14,8 @@ In one sentence: **give it a diff range and a DeepSeek key, and it writes the re
 
 Three required inputs:
 
-- `base` / `head` ? the commit range to review (the action runs `git diff <base> <head> -U20`)
-- `api-key` ? your DeepSeek API key
+- `base` / `head` — the commit range to review (the action runs `git diff <base> <head> -U20`)
+- `api-key` — your DeepSeek API key
 
 Inside, it does 4 things:
 
@@ -28,23 +28,23 @@ Inside, it does 4 things:
 
 | | |
 | --- | --- |
-| **Cost-friendly** | Powered by DeepSeek ? a review typically costs **a few cents**. See [official pricing](https://platform.deepseek.com/). |
+| **Cost-friendly** | Powered by DeepSeek — a review typically costs **a few cents**. See [official pricing](https://platform.deepseek.com/). |
 | **Free & open source** | MIT licensed. No subscription, no per-seat fees, no vendor lock-in. |
 | **1-minute setup** | Copy the full YAML below, add your API key, done. |
-| **Remembers last time** | Includes the previous review in every new one ? reports which issues are **fixed** and which are **still open**. |
-| **Three output channels** | PR comment ? job summary ? artifact (or just a file). |
+| **Remembers last time** | Includes the previous review in every new one — reports which issues are **fixed** and which are **still open**. |
+| **Three output channels** | PR comment · job summary · artifact (or just a file). |
 | **Bilingual** | Chinese, English, or a complete report in both. |
-| **Streaming output** | The review types out live in the Actions log ? no more staring at a blank build. |
+| **Streaming output** | The review types out live in the Actions log — no more staring at a blank build. |
 
 ## Screenshots
 
-| PR comment (??) | PR comment (EN) |
+| PR comment (中文) | PR comment (EN) |
 | --- | --- |
-| ![PR comment (??)](docs/screenshots/pr-comment.png) | ![PR comment (EN)](docs/screenshots/pr-comment-en.png) |
+| ![PR comment (中文)](docs/screenshots/pr-comment.png) | ![PR comment (EN)](docs/screenshots/pr-comment-en.png) |
 
-| Job summary (??) | Job summary (EN) |
+| Job summary (中文) | Job summary (EN) |
 | --- | --- |
-| ![Job summary (??)](docs/screenshots/job-summary.png) | ![Job summary (EN)](docs/screenshots/job-summary-en.png) |
+| ![Job summary (中文)](docs/screenshots/job-summary.png) | ![Job summary (EN)](docs/screenshots/job-summary-en.png) |
 
 | Artifact |
 | --- |
@@ -71,7 +71,7 @@ jobs:
         with:
           fetch-depth: 0        # required: base & head commits must exist locally
 
-      # ??? The action: this single step does the review ???
+      # ↓↓↓ The action: this single step does the review ↓↓↓
       - uses: BitPulse10/deepseek-code-review@v1
         with:
           base: ${{ github.event.pull_request.base.sha }}
@@ -86,8 +86,8 @@ jobs:
 **Before you run**
 
 1. Sign up at [DeepSeek](https://platform.deepseek.com/) and create an **API Key**;
-2. In your repository, go to **Settings ? Secrets and variables ? Actions** and add a secret named `DEEPSEEK_API_KEY` with your key as the value;
-3. Keep `fetch-depth: 0` ? the action runs `git diff <base> <head>`, so both commits must exist locally (the default shallow clone only keeps the latest commit).
+2. In your repository, go to **Settings → Secrets and variables → Actions** and add a secret named `DEEPSEEK_API_KEY` with your key as the value;
+3. Keep `fetch-depth: 0` — the action runs `git diff <base> <head>`, so both commits must exist locally (the default shallow clone only keeps the latest commit).
 
 **For push events**: use `base: ${{ github.event.before }}` and `head: ${{ github.event.after }}` (full example below).
 
@@ -108,7 +108,7 @@ jobs:
 
 ## Workflow Examples
 
-### PR ? review + post/update a PR comment (closed loop, with previous-review tracking)
+### PR — review + post/update a PR comment (closed loop, with previous-review tracking)
 
 The bot posts the review as a PR comment and **updates its own previous comment** instead of spamming new ones; `previous-review.md` lets the action track previously-reported issues.
 
@@ -148,7 +148,7 @@ jobs:
               .at(-1);
             fs.writeFileSync('previous-review.md', last ? last.body.replace(marker, '').trim() : '');
 
-      # ??? The action: this single step does the review ???
+      # ↓↓↓ The action: this single step does the review ↓↓↓
       - uses: BitPulse10/deepseek-code-review@v1
         with:
           base: ${{ github.event.pull_request.base.sha }}
@@ -183,9 +183,9 @@ jobs:
             }
 ```
 
-> No previous-review tracking needed? Just delete the "Fetch previous review" step ? the action still works.
+> No previous-review tracking needed? Just delete the "Fetch previous review" step — the action still works.
 
-### Push ? review the whole push (skips branch create/delete)
+### Push — review the whole push (skips branch create/delete)
 
 ```yaml
 name: DeepSeek Code Review on Push
@@ -218,9 +218,9 @@ jobs:
 
 | Name | Required | Default | Description |
 | --- | --- | --- | --- |
-| `base` | ? | - | Base ref/SHA of the diff (`git diff <base> <head>`) |
-| `head` | ? | - | Head ref/SHA of the diff |
-| `api-key` | ? | - | DeepSeek API key |
+| `base` | ✅ | - | Base ref/SHA of the diff (`git diff <base> <head>`) |
+| `head` | ✅ | - | Head ref/SHA of the diff |
+| `api-key` | ✅ | - | DeepSeek API key |
 | `skip-lines` | | `0` | Skip review when changed lines are below this threshold (`0` = never skip) |
 | `language` | | `zh` | Output language: `zh` / `en` / `both` |
 | `result-file` | | `review-result.md` | File to write the review result into |
@@ -253,7 +253,7 @@ If a previous review exists, the action includes it in the prompt and explicitly
 - identify which previously-reported issues are **resolved** by this diff;
 - keep reporting issues that are **still open**.
 
-This turns every review into a follow-up instead of a from-scratch pass. The previous review content is prepared by your workflow (for example, taken from the bot's last PR comment ? see the closed-loop example above).
+This turns every review into a follow-up instead of a from-scratch pass. The previous review content is prepared by your workflow (for example, taken from the bot's last PR comment — see the closed-loop example above).
 
 ## Local Development
 
@@ -271,7 +271,7 @@ docker run --rm -v "$(pwd):/github/workspace" \
 
 ## Acknowledgements
 
-This project is inspired by [fuzhengwei](https://github.com/fuzhengwei) (???)'s `openai-code-review` tutorial project, and has been originally refactored by me. I highly recommend fuzhengwei's Knowledge Planet (????).
+This project is inspired by [fuzhengwei](https://github.com/fuzhengwei) (小傅哥)'s `openai-code-review` tutorial project, and has been originally refactored by me. I highly recommend fuzhengwei's Knowledge Planet (知识星球).
 
 ## License
 
