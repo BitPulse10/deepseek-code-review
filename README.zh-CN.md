@@ -87,6 +87,7 @@ jobs:
 
 1. 注册 [DeepSeek](https://platform.deepseek.com/) 并创建一个 **API Key**；
 2. 在仓库 **Settings → Secrets and variables → Actions** 新建 secret：Name 填 `DEEPSEEK_API_KEY`，Value 粘贴你的 Key；
+    > 注意：这一页有两种 secret —— 请选 **Repository secrets**（仓库级），不要选 **Environment secrets**（环境级）。本项目的 workflow 没有声明 `environment:`，`${{ secrets.DEEPSEEK_API_KEY }}` 只会读取仓库级 secret；环境级 secret 只有在 job 里显式写了 `environment:` 时才会生效。
 3. 保持 `fetch-depth: 0` 不变 —— action 要跑 `git diff <base> <head>`，两个提交都得在本地（GitHub 默认浅克隆只保留最新一个提交）。
 
 **Push 场景**：把 `base` 换成 `${{ github.event.before }}`，`head` 换成 `${{ github.event.after }}`（完整示例见下文）。

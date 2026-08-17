@@ -87,6 +87,7 @@ jobs:
 
 1. Sign up at [DeepSeek](https://platform.deepseek.com/) and create an **API Key**;
 2. In your repository, go to **Settings → Secrets and variables → Actions** and add a secret named `DEEPSEEK_API_KEY` with your key as the value;
+    > Note: that page has two kinds of secrets — choose **Repository secrets**, not **Environment secrets**. These workflows do not declare an `environment:`, so `${{ secrets.DEEPSEEK_API_KEY }}` only resolves repository-level secrets; environment secrets only take effect when a job declares an `environment:`.
 3. Keep `fetch-depth: 0` — the action runs `git diff <base> <head>`, so both commits must exist locally (the default shallow clone only keeps the latest commit).
 
 **For push events**: use `base: ${{ github.event.before }}` and `head: ${{ github.event.after }}` (full example below).
